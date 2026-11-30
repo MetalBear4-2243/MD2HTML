@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+version = "0.1.0"
+name = "md2html"
+dependencies = []
+requires-python = ">=3.15"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+[project.scripts]
+md2html = "md2html.cli:main"
