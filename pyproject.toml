@@ -17,4 +17,4 @@ dev = [
 ]
 
 [project.scripts]
-md2html = "md2html.cli:main"
+md2html = "md2html.main:main"
