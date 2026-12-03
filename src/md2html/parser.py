@@ -108,11 +108,15 @@ class Parser:
                         continue
 
                 if text.startswith(marker, i):
-                    # skip underscore if it is inside a word (like my_var_name)
+                    # checks if the previous character was a letter or number
+                    # does not assume it was meant to be a bold tag if it is
                     if marker[0] == "_" and i > 0 and text[i - 1].isalnum():
                         result += text[i]
                         i += 1
                         continue
+                    # start checking for the next marker, starting at the end of the first one
+                    # also rejects cases where the end marker is on the next line
+                    # or in another tag already
                     end = text.find(marker, i + mlen)
                     line_end = text.find("\n", i + mlen)
                     code_start = text.find("<code", i + mlen)
