@@ -67,7 +67,7 @@ class Parser:
             ("_", "<em>", "</em>"),
         ]
 
-        text = firstpass
+        secondpass = firstpass
         i = 0
         # iterates through the text once for each tag
         # so it checks for *** first, then ___, and so on
@@ -77,67 +77,67 @@ class Parser:
             result = ""
             i = 0
             in_code = False
-            while i < len(text):
+            while i < len(secondpass):
                 # checks if the text, starting at the current index, immediately matchres with "<code"
-                if text.startswith("<code", i):
+                if secondpass.startswith("<code", i):
                     # searches for the end of the opening tag
-                    tag_end = text.find(">", i)
+                    tag_end = secondpass.find(">", i)
                     # if the code block isnt properly formatted this may be an issue
                     # but theoretically that shouldnt happen so its probably fine
                     if tag_end != -1:
                         in_code = True
-                        result += text[i:tag_end + 1]
+                        result += secondpass[i:tag_end + 1]
                         i = tag_end + 1
                         continue
-                if text.startswith("</code>", i):
+                if secondpass.startswith("</code>", i):
                     in_code = False
                     result += "</code>"
                     i += 7
                     continue
                 if in_code:
-                    result += text[i]
+                    result += secondpass[i]
                     i += 1
                     continue
 
                 # skip over HTML tags (including <img ...>) so their attributes are not changed
-                if text[i] == "<":
-                    tag_end = text.find(">", i)
+                if secondpass[i] == "<":
+                    tag_end = secondpass.find(">", i)
                     if tag_end != -1:
-                        result += text[i:tag_end + 1]
+                        result += secondpass[i:tag_end + 1]
                         i = tag_end + 1
                         continue
 
-                if text.startswith(marker, i):
+                if secondpass.startswith(marker, i):
                     # checks if the previous character was a letter or number
                     # does not assume it was meant to be a bold tag if it is
-                    if marker[0] == "_" and i > 0 and text[i - 1].isalnum():
-                        result += text[i]
+                    if marker[0] == "_" and i > 0 and secondpass[i - 1].isalnum():
+                        result += secondpass[i]
                         i += 1
                         continue
                     # start checking for the next marker, starting at the end of the first one
                     # also rejects cases where the end marker is on the next line
                     # or in another tag already
-                    end = text.find(marker, i + mlen)
-                    line_end = text.find("\n", i + mlen)
-                    code_start = text.find("<code", i + mlen)
-                    img_start = text.find("<img", i + mlen)
-                    if end != -1 and end > i + mlen and text[i + mlen] != " " and text[end - 1] != " ":
+                    end = secondpass.find(marker, i + mlen)
+                    line_end = secondpass.find("\n", i + mlen)
+                    code_start = secondpass.find("<code", i + mlen)
+                    img_start = secondpass.find("<img", i + mlen)
+                    if end != -1 and end > i + mlen and secondpass[i + mlen] != " " and secondpass[end - 1] != " ":
                         if (
                             (line_end == -1 or end < line_end)
                             and (code_start == -1 or end < code_start)
                             and (img_start == -1 or end < img_start)
                         ):
-                            if marker[0] == "_" and end + mlen < len(text) and text[end + mlen].isalnum():
-                                result += text[i]
+                            if marker[0] == "_" and end + mlen < len(secondpass) and secondpass[end + mlen].isalnum():
+                                result += secondpass[i]
                                 i += 1
                                 continue
-                            inner = text[i + mlen:end]
+                            inner = secondpass[i + mlen:end]
                             result += open_tag + inner + close_tag
                             i = end + mlen
                             continue
 
-                result += text[i]
+                result += secondpass[i]
                 i += 1
-            text = result
+            secondpass = result
 
-        self.outputcontent += text
+        self.outputcontent += secondpass
