@@ -58,6 +58,9 @@ class Parser:
         # setting up how text should be replaced
         # for example, bold is represented with ***, so replace
         # the first instance of *** with <strong>, and the second with </strong>
+
+        # this MUST be done last since it requires all the other
+        # formatting changes to be done already
         markers = [
             ("***", "<strong><em>", "</em></strong>"),
             ("___", "<strong><em>", "</em></strong>"),
