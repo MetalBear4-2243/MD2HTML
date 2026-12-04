@@ -19,20 +19,20 @@ class Parser:
             # checking subsequent lines until a line no longer starts with ">",
             # and places all collected blockquote lines into one blockquote tag
             if stripped != "" and stripped[0] == ">":
-                blockquote_lines = []
+                blockquoteLines = []
                 while (
                     i < len(self.lines)
                     and self.lines[i].strip() != ""
                     and self.lines[i].strip()[0] == ">"
                 ):
-                    quote_line = self.lines[i].lstrip()[1:].removeprefix(" ")
-                    blockquote_lines.append(quote_line)
+                    quoteLine = self.lines[i].lstrip()[1:].removeprefix(" ")
+                    blockquoteLines.append(quoteLine)
                     i += 1
                     # recurses on the blockquote lines to place all of the
                     # blockquote lines into a single blockquote tag
-                inner_parser = Parser("\n".join(blockquote_lines))
-                inner_parser.Parse()
-                firstpass += f"<blockquote>\n{inner_parser.outputcontent}</blockquote>\n"
+                innerParser = Parser("\n".join(blockquoteLines))
+                innerParser.Parse()
+                firstpass += f"<blockquote>\n{innerParser.outputcontent}</blockquote>\n"
                 continue
 
             #---- ORDERED LISTS ----#
@@ -40,46 +40,46 @@ class Parser:
             # following lines while they match "#. " (any number followed by ". ").
             # indented lines matching "#. " create nested ordered lists.
             if stripped.startswith("1. "):
-                expanded_first = line.expandtabs(4)
-                base_indent = len(expanded_first) - len(expanded_first.lstrip(" "))
-                indent_stack = [base_indent]
-                list_html = "<ol>\n"
-                first_item = True
+                expandedFirst = line.expandtabs(4)
+                baseIndent = len(expandedFirst) - len(expandedFirst.lstrip(" "))
+                indentStack = [baseIndent]
+                listHtml = "<ol>\n"
+                firstItem = True
 
                 while i < len(self.lines):
-                    cur_line = self.lines[i]
-                    cur_stripped = cur_line.strip()
+                    curLine = self.lines[i]
+                    curStripped = curLine.strip()
 
                     # check if line matches "#. " where # is any number
                     digits = 0
-                    while digits < len(cur_stripped) and cur_stripped[digits].isdigit():
+                    while digits < len(curStripped) and curStripped[digits].isdigit():
                         digits += 1
-                    if digits == 0 or cur_stripped[digits:digits + 2] != ". ":
+                    if digits == 0 or curStripped[digits:digits + 2] != ". ":
                         break
 
-                    expanded = cur_line.expandtabs(4)
-                    cur_indent = len(expanded) - len(expanded.lstrip(" "))
-                    item_text = cur_stripped[digits + 2:].strip()
+                    expanded = curLine.expandtabs(4)
+                    curIndent = len(expanded) - len(expanded.lstrip(" "))
+                    itemText = curStripped[digits + 2:].strip()
 
-                    if first_item:
-                        list_html += f"<li>{item_text}"
-                        first_item = False
-                    elif cur_indent > indent_stack[-1]:
-                        indent_stack.append(cur_indent)
-                        list_html += f"\n<ol>\n<li>{item_text}"
+                    if firstItem:
+                        listHtml += f"<li>{itemText}"
+                        firstItem = False
+                    elif curIndent > indentStack[-1]:
+                        indentStack.append(curIndent)
+                        listHtml += f"\n<ol>\n<li>{itemText}"
                     else:
-                        while len(indent_stack) > 1 and cur_indent < indent_stack[-1]:
-                            list_html += "</li>\n</ol>\n"
-                            indent_stack.pop()
-                        list_html += f"</li>\n<li>{item_text}"
+                        while len(indentStack) > 1 and curIndent < indentStack[-1]:
+                            listHtml += "</li>\n</ol>\n"
+                            indentStack.pop()
+                        listHtml += f"</li>\n<li>{itemText}"
 
                     i += 1
 
-                while indent_stack:
-                    list_html += "</li>\n</ol>\n"
-                    indent_stack.pop()
+                while indentStack:
+                    listHtml += "</li>\n</ol>\n"
+                    indentStack.pop()
 
-                firstpass += list_html
+                firstpass += listHtml
                 continue
 
             #---- HEADINGS ----#
@@ -100,12 +100,12 @@ class Parser:
 
             # handles alternate headings (=== for h1, --- for h2 on the next line)
             if stripped != "" and i + 1 < len(self.lines):
-                next_stripped = self.lines[i + 1].strip()
-                if next_stripped != "" and next_stripped == "=" * len(next_stripped):
+                nextStripped = self.lines[i + 1].strip()
+                if nextStripped != "" and nextStripped == "=" * len(nextStripped):
                     firstpass += f"<h1>{stripped}</h1>\n"
                     i += 2
                     continue
-                if next_stripped != "" and next_stripped == "-" * len(next_stripped):
+                if nextStripped != "" and nextStripped == "-" * len(nextStripped):
                     firstpass += f"<h2>{stripped}</h2>\n"
                     i += 2
                     continue
@@ -113,16 +113,16 @@ class Parser:
             #---- PARAGRAPHS ----#
             # groups consecutive non-blank lines into a single paragraph
             if stripped != "":
-                paragraph_lines = []
+                paragraphLines = []
                 while (
                     i < len(self.lines)
                     and self.lines[i].strip() != ""
                     and self.lines[i].strip()[0] != ">"
                     and not self.lines[i].strip().startswith("1. ")
                 ):
-                    paragraph_lines.append(self.lines[i].strip())
+                    paragraphLines.append(self.lines[i].strip())
                     i += 1
-                firstpass += "<p>" + " ".join(paragraph_lines) + "</p>\n"
+                firstpass += "<p>" + " ".join(paragraphLines) + "</p>\n"
                 continue
 
             i += 1
@@ -154,39 +154,39 @@ class Parser:
         # iterates through the text once for each tag
         # so it checks for *** first, then ___, and so on
         # it does this until the last tag is checked
-        for marker, open_tag, close_tag in markers:
+        for marker, openTag, closeTag in markers:
             mlen = len(marker)
             result = ""
             i = 0
-            in_code = False
+            inCode = False
             while i < len(secondpass):
                 # checks if the text, starting at the current index, immediately matchres with "<code"
                 if secondpass.startswith("<code", i):
                     # searches for the end of the opening tag
-                    tag_end = secondpass.find(">", i)
+                    tagEnd = secondpass.find(">", i)
                     # if the code block isnt properly formatted this may be an issue
                     # but theoretically that shouldnt happen so its probably fine
-                    if tag_end != -1:
-                        in_code = True
-                        result += secondpass[i:tag_end + 1]
-                        i = tag_end + 1
+                    if tagEnd != -1:
+                        inCode = True
+                        result += secondpass[i:tagEnd + 1]
+                        i = tagEnd + 1
                         continue
                 if secondpass.startswith("</code>", i):
-                    in_code = False
+                    inCode = False
                     result += "</code>"
                     i += 7
                     continue
-                if in_code:
+                if inCode:
                     result += secondpass[i]
                     i += 1
                     continue
 
                 # skip over HTML tags (including <img ...>) so their attributes are not changed
                 if secondpass[i] == "<":
-                    tag_end = secondpass.find(">", i)
-                    if tag_end != -1:
-                        result += secondpass[i:tag_end + 1]
-                        i = tag_end + 1
+                    tagEnd = secondpass.find(">", i)
+                    if tagEnd != -1:
+                        result += secondpass[i:tagEnd + 1]
+                        i = tagEnd + 1
                         continue
 
                 if secondpass.startswith(marker, i):
@@ -200,21 +200,21 @@ class Parser:
                     # also rejects cases where the end marker is on the next line
                     # or in another tag already
                     end = secondpass.find(marker, i + mlen)
-                    line_end = secondpass.find("\n", i + mlen)
-                    code_start = secondpass.find("<code", i + mlen)
-                    img_start = secondpass.find("<img", i + mlen)
+                    lineEnd = secondpass.find("\n", i + mlen)
+                    codeStart = secondpass.find("<code", i + mlen)
+                    imgStart = secondpass.find("<img", i + mlen)
                     if end != -1 and end > i + mlen and secondpass[i + mlen] != " " and secondpass[end - 1] != " ":
                         if (
-                            (line_end == -1 or end < line_end)
-                            and (code_start == -1 or end < code_start)
-                            and (img_start == -1 or end < img_start)
+                            (lineEnd == -1 or end < lineEnd)
+                            and (codeStart == -1 or end < codeStart)
+                            and (imgStart == -1 or end < imgStart)
                         ):
                             if marker[0] == "_" and end + mlen < len(secondpass) and secondpass[end + mlen].isalnum():
                                 result += secondpass[i]
                                 i += 1
                                 continue
                             inner = secondpass[i + mlen:end]
-                            result += open_tag + inner + close_tag
+                            result += openTag + inner + closeTag
                             i = end + mlen
                             continue
 
