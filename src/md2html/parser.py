@@ -35,6 +35,53 @@ class Parser:
                 firstpass += f"<blockquote>\n{inner_parser.outputcontent}</blockquote>\n"
                 continue
 
+            #---- ORDERED LISTS ----#
+            # starts an ordered list when a line begins with "1. ", then checks
+            # following lines while they match "#. " (any number followed by ". ").
+            # indented lines matching "#. " create nested ordered lists.
+            if stripped.startswith("1. "):
+                expanded_first = line.expandtabs(4)
+                base_indent = len(expanded_first) - len(expanded_first.lstrip(" "))
+                indent_stack = [base_indent]
+                list_html = "<ol>\n"
+                first_item = True
+
+                while i < len(self.lines):
+                    cur_line = self.lines[i]
+                    cur_stripped = cur_line.strip()
+
+                    # check if line matches "#. " where # is any number
+                    digits = 0
+                    while digits < len(cur_stripped) and cur_stripped[digits].isdigit():
+                        digits += 1
+                    if digits == 0 or cur_stripped[digits:digits + 2] != ". ":
+                        break
+
+                    expanded = cur_line.expandtabs(4)
+                    cur_indent = len(expanded) - len(expanded.lstrip(" "))
+                    item_text = cur_stripped[digits + 2:].strip()
+
+                    if first_item:
+                        list_html += f"<li>{item_text}"
+                        first_item = False
+                    elif cur_indent > indent_stack[-1]:
+                        indent_stack.append(cur_indent)
+                        list_html += f"\n<ol>\n<li>{item_text}"
+                    else:
+                        while len(indent_stack) > 1 and cur_indent < indent_stack[-1]:
+                            list_html += "</li>\n</ol>\n"
+                            indent_stack.pop()
+                        list_html += f"</li>\n<li>{item_text}"
+
+                    i += 1
+
+                while indent_stack:
+                    list_html += "</li>\n</ol>\n"
+                    indent_stack.pop()
+
+                firstpass += list_html
+                continue
+
             #---- HEADINGS ----#
 
             # handles headings, changing the type based on the amount of "#" symbols
@@ -71,6 +118,7 @@ class Parser:
                     i < len(self.lines)
                     and self.lines[i].strip() != ""
                     and self.lines[i].strip()[0] != ">"
+                    and not self.lines[i].strip().startswith("1. ")
                 ):
                     paragraph_lines.append(self.lines[i].strip())
                     i += 1
