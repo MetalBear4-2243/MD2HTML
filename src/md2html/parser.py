@@ -13,7 +13,28 @@ class Parser:
         while i < len(self.lines):
             line = self.lines[i]
             stripped = line.strip()
-            
+
+            #---- BLOCKQUOTES ----#
+            # checks if the first character of the line is ">", then continues
+            # checking subsequent lines until a line no longer starts with ">",
+            # and places all collected blockquote lines into one blockquote tag
+            if stripped != "" and stripped[0] == ">":
+                blockquote_lines = []
+                while (
+                    i < len(self.lines)
+                    and self.lines[i].strip() != ""
+                    and self.lines[i].strip()[0] == ">"
+                ):
+                    quote_line = self.lines[i].lstrip()[1:].removeprefix(" ")
+                    blockquote_lines.append(quote_line)
+                    i += 1
+                    # recurses on the blockquote lines to place all of the
+                    # blockquote lines into a single blockquote tag
+                inner_parser = Parser("\n".join(blockquote_lines))
+                inner_parser.Parse()
+                firstpass += f"<blockquote>\n{inner_parser.outputcontent}</blockquote>\n"
+                continue
+
             #---- HEADINGS ----#
 
             # handles headings, changing the type based on the amount of "#" symbols
@@ -46,7 +67,11 @@ class Parser:
             # groups consecutive non-blank lines into a single paragraph
             if stripped != "":
                 paragraph_lines = []
-                while i < len(self.lines) and self.lines[i].strip() != "":
+                while (
+                    i < len(self.lines)
+                    and self.lines[i].strip() != ""
+                    and self.lines[i].strip()[0] != ">"
+                ):
                     paragraph_lines.append(self.lines[i].strip())
                     i += 1
                 firstpass += "<p>" + " ".join(paragraph_lines) + "</p>\n"
@@ -61,6 +86,12 @@ class Parser:
 
         # this MUST be done last since it requires all the other
         # formatting changes to be done already
+
+        # in the case of block quotes, i think this is fine?
+        # any text in the blockquote sections is gonna be a 
+        # paragraph anyway, and those might need formatting.
+        # only those lines should be affected so this should leave
+        # code blocks and such alone
         markers = [
             ("***", "<strong><em>", "</em></strong>"),
             ("___", "<strong><em>", "</em></strong>"),
