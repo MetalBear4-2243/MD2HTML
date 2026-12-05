@@ -3,7 +3,7 @@ class Parser:
         self.lines = inputfile.splitlines()
         self.outputcontent = ""
 
-    # awful long function of doom and despair
+    # evil long function of doom and despair
     # in hindsight it mightve been smarter to separate
     # the code blocks into multiple functions but
     # i dont want to refactor
@@ -348,5 +348,5 @@ class Parser:
 
         self.outputcontent += secondpass
 
-        def ReturnOutput(self):
-            return self.outputcontent
+    def ReturnOutput(self):
+        return self.outputcontent
