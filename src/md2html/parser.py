@@ -20,11 +20,7 @@ class Parser:
             # and places all collected blockquote lines into one blockquote tag
             if stripped != "" and stripped[0] == ">":
                 blockquoteLines = []
-                while (
-                    i < len(self.lines)
-                    and self.lines[i].strip() != ""
-                    and self.lines[i].strip()[0] == ">"
-                ):
+                while (i < len(self.lines) and self.lines[i].strip() != "" and self.lines[i].strip()[0] == ">"):
                     quoteLine = self.lines[i].lstrip()[1:].removeprefix(" ")
                     blockquoteLines.append(quoteLine)
                     i += 1
@@ -38,19 +34,15 @@ class Parser:
             #---- HORIZONTAL RULES ----#
             # if a line has three or more asterisks, dashes, or underscores
             # add a horizontal rule tag there
-            if (
-                len(stripped) >= 3
-                and stripped[0] in ("*", "-", "_")
-                # checks that the line consists of only the specified symbol
-                and stripped == stripped[0] * len(stripped)
-            ):
+            # also checks that the line consists of only the specified symbol
+            if (len(stripped) >= 3 and stripped[0] in ("*", "-", "_") and stripped == stripped[0] * len(stripped)):
                 firstpass += "<hr>\n"
                 i += 1
                 continue
 
             #---- ORDERED LISTS ----#
             # starts an ordered list when a line begins with "1. ", then checks
-            # following lines while they match "#. " (any number followed by ". ").
+            # following lines while they match the pattern "#. "
             # indented lines matching "#. " create nested ordered lists.
             if stripped.startswith("1. "):
                 expandedFirst = line.expandtabs(4)
@@ -69,7 +61,7 @@ class Parser:
                         digits += 1
                     if digits == 0 or curStripped[digits:digits + 2] != ". ":
                         break
-
+                    # converts tabs into spaces so they can just be counted directly
                     expanded = curLine.expandtabs(4)
                     curIndent = len(expanded) - len(expanded.lstrip(" "))
                     itemText = curStripped[digits + 2:].strip()
@@ -170,18 +162,9 @@ class Parser:
             # groups consecutive non-blank lines into a single paragraph
             if stripped != "":
                 paragraphLines = []
-                while (
-                    i < len(self.lines)
-                    and self.lines[i].strip() != ""
-                    and self.lines[i].strip()[0] != ">"
-                    and not self.lines[i].strip().startswith(("1. ", "- ", "* ", "+ "))
-                ):
+                while (i < len(self.lines) and self.lines[i].strip() != "" and self.lines[i].strip()[0] != ">" and not self.lines[i].strip().startswith(("1. ", "- ", "* ", "+ "))):
                     curStripped = self.lines[i].strip()
-                    if (
-                        len(curStripped) >= 3
-                        and curStripped[0] in ("*", "-", "_")
-                        and curStripped == curStripped[0] * len(curStripped)
-                    ):
+                    if (len(curStripped) >= 3 and curStripped[0] in ("*", "-", "_") and curStripped == curStripped[0] * len(curStripped)):
                         break
                     paragraphLines.append(curStripped)
                     i += 1
@@ -197,7 +180,7 @@ class Parser:
         i = 0
         inCode = False
         while i < len(firstpass):
-            # skip existing <code>...</code> blocks (e.g. from recursive blockquote parsing)
+            # skip existing <code>...</code> blocks 
             if firstpass.startswith("<code", i):
                 tagEnd = firstpass.find(">", i)
                 if tagEnd != -1:
@@ -315,7 +298,8 @@ class Parser:
 
                 if secondpass.startswith(marker, i):
                     # checks if the previous character was a letter or number
-                    # does not assume it was meant to be a bold tag if it is
+                    # this makes sure that underscores in the middle of words
+                    # or numbers arent accidentally taken as bold
                     if marker[0] == "_" and i > 0 and secondpass[i - 1].isalnum():
                         result += secondpass[i]
                         i += 1
@@ -328,11 +312,7 @@ class Parser:
                     codeStart = secondpass.find("<code", i + mlen)
                     imgStart = secondpass.find("<img", i + mlen)
                     if end != -1 and end > i + mlen and secondpass[i + mlen] != " " and secondpass[end - 1] != " ":
-                        if (
-                            (lineEnd == -1 or end < lineEnd)
-                            and (codeStart == -1 or end < codeStart)
-                            and (imgStart == -1 or end < imgStart)
-                        ):
+                        if ((lineEnd == -1 or end < lineEnd) and (codeStart == -1 or end < codeStart) and (imgStart == -1 or end < imgStart)):
                             if marker[0] == "_" and end + mlen < len(secondpass) and secondpass[end + mlen].isalnum():
                                 result += secondpass[i]
                                 i += 1
