@@ -8,6 +8,8 @@ def main() -> None:
     filename = input("Enter the name of the markdown file to read: ").strip()
     fileinput = FileLoad(filename)
     parser = Parser(fileinput.ReturnContent())
+
+    fileoutput = parser.ReturnOutput()
     
     
 

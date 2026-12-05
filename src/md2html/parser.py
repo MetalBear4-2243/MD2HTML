@@ -35,6 +35,19 @@ class Parser:
                 firstpass += f"<blockquote>\n{innerParser.outputcontent}</blockquote>\n"
                 continue
 
+            #---- HORIZONTAL RULES ----#
+            # if a line has three or more asterisks, dashes, or underscores
+            # add a horizontal rule tag there
+            if (
+                len(stripped) >= 3
+                and stripped[0] in ("*", "-", "_")
+                # checks that the line consists of only the specified symbol
+                and stripped == stripped[0] * len(stripped)
+            ):
+                firstpass += "<hr>\n"
+                i += 1
+                continue
+
             #---- ORDERED LISTS ----#
             # starts an ordered list when a line begins with "1. ", then checks
             # following lines while they match "#. " (any number followed by ". ").
@@ -82,6 +95,49 @@ class Parser:
                 firstpass += listHtml
                 continue
 
+            #---- UNORDERED LISTS ----#
+            # starts an unordered list when a line begins with "- ", "* ", or "+ ",
+            # then checks following lines while they match one of those markers.
+            # indented lines matching those markers create nested unordered lists.
+            if stripped.startswith(("- ", "* ", "+ ")):
+                expandedFirst = line.expandtabs(4)
+                baseIndent = len(expandedFirst) - len(expandedFirst.lstrip(" "))
+                indentStack = [baseIndent]
+                listHtml = "<ul>\n"
+                firstItem = True
+
+                while i < len(self.lines):
+                    curLine = self.lines[i]
+                    curStripped = curLine.strip()
+
+                    if not curStripped.startswith(("- ", "* ", "+ ")):
+                        break
+
+                    expanded = curLine.expandtabs(4)
+                    curIndent = len(expanded) - len(expanded.lstrip(" "))
+                    itemText = curStripped[2:].strip()
+
+                    if firstItem:
+                        listHtml += f"<li>{itemText}"
+                        firstItem = False
+                    elif curIndent > indentStack[-1]:
+                        indentStack.append(curIndent)
+                        listHtml += f"\n<ul>\n<li>{itemText}"
+                    else:
+                        while len(indentStack) > 1 and curIndent < indentStack[-1]:
+                            listHtml += "</li>\n</ul>\n"
+                            indentStack.pop()
+                        listHtml += f"</li>\n<li>{itemText}"
+
+                    i += 1
+
+                while indentStack:
+                    listHtml += "</li>\n</ul>\n"
+                    indentStack.pop()
+
+                firstpass += listHtml
+                continue
+
             #---- HEADINGS ----#
 
             # handles headings, changing the type based on the amount of "#" symbols
@@ -118,14 +174,82 @@ class Parser:
                     i < len(self.lines)
                     and self.lines[i].strip() != ""
                     and self.lines[i].strip()[0] != ">"
-                    and not self.lines[i].strip().startswith("1. ")
+                    and not self.lines[i].strip().startswith(("1. ", "- ", "* ", "+ "))
                 ):
-                    paragraphLines.append(self.lines[i].strip())
+                    curStripped = self.lines[i].strip()
+                    if (
+                        len(curStripped) >= 3
+                        and curStripped[0] in ("*", "-", "_")
+                        and curStripped == curStripped[0] * len(curStripped)
+                    ):
+                        break
+                    paragraphLines.append(curStripped)
                     i += 1
                 firstpass += "<p>" + " ".join(paragraphLines) + "</p>\n"
                 continue
 
             i += 1
+
+        #---- INLINE CODE ----#
+        # converts single backticks (`code`) and double backticks (``code``)
+        # into <code> tags before bold/italics so formatting inside code is ignored
+        codeResult = ""
+        i = 0
+        inCode = False
+        while i < len(firstpass):
+            # skip existing <code>...</code> blocks (e.g. from recursive blockquote parsing)
+            if firstpass.startswith("<code", i):
+                tagEnd = firstpass.find(">", i)
+                if tagEnd != -1:
+                    inCode = True
+                    codeResult += firstpass[i:tagEnd + 1]
+                    i = tagEnd + 1
+                    continue
+            if firstpass.startswith("</code>", i):
+                inCode = False
+                codeResult += "</code>"
+                i += 7
+                continue
+            if inCode:
+                codeResult += firstpass[i]
+                i += 1
+                continue
+
+            # skip over HTML tags so their attributes are not changed
+            if firstpass[i] == "<":
+                tagEnd = firstpass.find(">", i)
+                if tagEnd != -1:
+                    codeResult += firstpass[i:tagEnd + 1]
+                    i = tagEnd + 1
+                    continue
+
+            # check for double backticks first so escaped single backticks work
+            if firstpass.startswith("``", i):
+                end = firstpass.find("``", i + 2)
+                lineEnd = firstpass.find("\n", i + 2)
+                if end != -1 and (lineEnd == -1 or end < lineEnd):
+                    inner = firstpass[i + 2:end]
+                    codeResult += f"<code>{inner}</code>"
+                    i = end + 2
+                    continue
+                codeResult += "``"
+                i += 2
+                continue
+
+            # check for single backticks
+            if firstpass[i] == "`":
+                end = firstpass.find("`", i + 1)
+                lineEnd = firstpass.find("\n", i + 1)
+                if end != -1 and (lineEnd == -1 or end < lineEnd):
+                    inner = firstpass[i + 1:end]
+                    codeResult += f"<code>{inner}</code>"
+                    i = end + 1
+                    continue
+
+            codeResult += firstpass[i]
+            i += 1
+
+        firstpass = codeResult
 
         #---- SECOND PASS FOR BOLD AND ITALICS ----#
         # setting up how text should be replaced
@@ -181,7 +305,7 @@ class Parser:
                     i += 1
                     continue
 
-                # skip over HTML tags (including <img ...>) so their attributes are not changed
+                # skip over existing HTML tags so their attributes are not changed
                 if secondpass[i] == "<":
                     tagEnd = secondpass.find(">", i)
                     if tagEnd != -1:
@@ -223,3 +347,6 @@ class Parser:
             secondpass = result
 
         self.outputcontent += secondpass
+
+        def ReturnOutput(self):
+            return self.outputcontent
