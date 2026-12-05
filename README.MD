@@ -4,4 +4,4 @@ This will implement one-click deployment and testing in GitHub, create a Docker 
 
 
 Note to self: remember to activate the venv session every time:
-.\.venv\Scripts\activate.ps1
+.\MD2HTML\.venv\Scripts\Activate.ps1
