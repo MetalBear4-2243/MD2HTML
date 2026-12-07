@@ -2,11 +2,14 @@ class Parser:
     def __init__(self, inputfile):
         self.lines = inputfile.splitlines()
         self.outputcontent = ""
+        
 
     # evil long function of doom and despair
     # in hindsight it mightve been smarter to separate
     # the code blocks into multiple functions but
     # i dont want to refactor
+
+
     def Parse(self):
         firstpass = ""
         i = 0
@@ -234,6 +237,9 @@ class Parser:
 
         firstpass = codeResult
 
+        self.outputcontent += self.SecondPass(firstpass)
+
+    def SecondPass(self, firstpass):
         #---- SECOND PASS FOR BOLD AND ITALICS ----#
         # setting up how text should be replaced
         # for example, bold is represented with ***, so replace
@@ -326,7 +332,7 @@ class Parser:
                 i += 1
             secondpass = result
 
-        self.outputcontent += secondpass
+        return secondpass
 
     def ReturnOutput(self):
         return self.outputcontent
