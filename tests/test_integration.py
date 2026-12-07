@@ -2,6 +2,7 @@ import os
 import unittest
 
 import pytest
+
 from md2html.fileload import FileLoad
 from md2html.fileoutput import FileOutput
 from md2html.parser import Parser
