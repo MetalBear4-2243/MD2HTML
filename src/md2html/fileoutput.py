@@ -3,12 +3,14 @@
 
 
 class FileOutput:
-    def __init__(self, content):
+    def __init__(self, content, filename):
         self.content = content
+        if filename.lower().endswith(".md"):
+            filename = filename[:-3]
+        self.filename = f"{filename}.html"
 
-    
     def WriteFile(self):
-        with open("output.html", "w", encoding="utf-8") as f:
+        with open(self.filename, "w", encoding="utf-8") as f:
             f.write("<!DOCTYPE html>\n")
             f.write("<html>\n")
             f.write("<head>\n<title>MD2HTMLOut</title>\n</head>\n")
