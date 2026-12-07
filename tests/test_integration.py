@@ -1,13 +1,11 @@
 import os
 import unittest
 
-
-from md2html.main import main
-from md2html.fileload import FileLoad
-from md2html.parser import Parser
-from md2html.fileoutput import FileOutput
-
 import pytest
+from md2html.fileload import FileLoad
+from md2html.fileoutput import FileOutput
+from md2html.parser import Parser
+
 
 @pytest.mark.integration
 class TestIntegration(unittest.TestCase):
