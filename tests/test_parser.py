@@ -1,14 +1,13 @@
-from md2html.fileload import FileLoad
-from md2html.fileoutput import FileOutput
-from md2html.parser import Parser
-
 # this is needed specifically to ensure the generated
 # html files dont clig up the directory
 # i did check and it works fine if i dont do that but it was
 # upsetting me
 import os
-
 import unittest
+
+from md2html.fileload import FileLoad
+from md2html.fileoutput import FileOutput
+from md2html.parser import Parser
 
 
 class TestParser(unittest.TestCase):
