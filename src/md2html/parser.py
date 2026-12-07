@@ -317,16 +317,26 @@ class Parser:
                     lineEnd = secondpass.find("\n", i + mlen)
                     codeStart = secondpass.find("<code", i + mlen)
                     imgStart = secondpass.find("<img", i + mlen)
-                    if end != -1 and end > i + mlen and secondpass[i + mlen] != " " and secondpass[end - 1] != " ":
-                        if ((lineEnd == -1 or end < lineEnd) and (codeStart == -1 or end < codeStart) and (imgStart == -1 or end < imgStart)):
-                            if marker[0] == "_" and end + mlen < len(secondpass) and secondpass[end + mlen].isalnum():
-                                result += secondpass[i]
-                                i += 1
-                                continue
-                            inner = secondpass[i + mlen:end]
-                            result += openTag + inner + closeTag
-                            i = end + mlen
+
+                    # apparently you can split if statements into multiple lines like this
+                    # i had no idea
+                    if (
+                        end != -1
+                        and end > i + mlen
+                        and secondpass[i + mlen] != " "
+                        and secondpass[end - 1] != " "
+                        and (lineEnd == -1 or end < lineEnd)
+                        and (codeStart == -1 or end < codeStart)
+                        and (imgStart == -1 or end < imgStart)
+                    ):
+                        if marker[0] == "_" and end + mlen < len(secondpass) and secondpass[end + mlen].isalnum():
+                            result += secondpass[i]
+                            i += 1
                             continue
+                        inner = secondpass[i + mlen:end]
+                        result += openTag + inner + closeTag
+                        i = end + mlen
+                        continue
 
                 result += secondpass[i]
                 i += 1
