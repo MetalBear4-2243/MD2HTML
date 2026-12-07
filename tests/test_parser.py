@@ -11,7 +11,7 @@ from md2html.parser import Parser
 
 
 class TestParser(unittest.TestCase):
-    filepath = "MD2HTML/tests/testfiles/parsertestfiles/"
+    filepath = "tests/testfiles/parsertestfiles/"
 
     def testblockquotes(self):
         fileinput = FileLoad(self.filepath + "blockquotes.md")
