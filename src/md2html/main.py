@@ -5,7 +5,7 @@ from md2html.fileoutput import FileOutput
 
 
 
-def main() -> None:
+def main():
     filename = input("Enter the name of the markdown file to read: ").strip()
     fileinput = FileLoad(filename)
     parser = Parser(fileinput.ReturnContent())
@@ -13,7 +13,7 @@ def main() -> None:
 
     parsedfile = parser.ReturnOutput()
 
-    fileoutput = FileOutput(parsedfile)
+    fileoutput = FileOutput(parsedfile, filename)
     fileoutput.WriteFile()
 
     
