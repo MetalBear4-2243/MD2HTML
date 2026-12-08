@@ -7,4 +7,4 @@ Note to self: remember to activate the venv session every time:
 .\MD2HTML\.venv\Scripts\Activate.ps1
 
 Run through docker by running:
-docker run -it --rm -v "${PWD}:/data" ghcr.io/metalbear4-2243/md2html:latest
+MSYS_NO_PATHCONV=1 docker run -it --rm --pull=always -v "${PWD}:/data" ghcr.io/metalbear4-2243/md2html:latest
