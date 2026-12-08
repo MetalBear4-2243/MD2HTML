@@ -1,0 +1,11 @@
+FROM python:3.15-slim
+
+WORKDIR /app
+COPY pyproject.toml ./
+COPY src ./src
+
+RUN pip install --no-cache-dir .
+
+WORKDIR /data
+
+ENTRYPOINT ["md2html"]
