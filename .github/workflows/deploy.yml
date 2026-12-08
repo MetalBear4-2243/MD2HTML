@@ -1,6 +1,8 @@
 name: Deploy Docker Image to GHCR
 
 on:
+  push:
+    branches: [ "main" ]  
   workflow_dispatch:
     inputs:
       tag:
